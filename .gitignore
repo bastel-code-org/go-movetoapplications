@@ -1,0 +1,4 @@
+.DS_Store
+*.zip
+# lokales Hilfsskript, gehört nicht ins Repo
+veroeffentlichen.sh
