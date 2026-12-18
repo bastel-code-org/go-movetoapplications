@@ -1,5 +1,10 @@
 # go-movetoapplications
 
+[![Version](https://img.shields.io/github/v/tag/bastel-code-org/go-movetoapplications.svg?style=flat-square)](https://github.com/bastel-code-org/go-movetoapplications/tags)
+[![Stars](https://img.shields.io/github/stars/bastel-code-org/go-movetoapplications.svg?style=flat-square)](https://github.com/bastel-code-org/go-movetoapplications/stargazers)
+[![License](https://img.shields.io/github/license/bastel-code-org/go-movetoapplications.svg?style=flat-square)](https://github.com/bastel-code-org/go-movetoapplications/blob/main/LICENSE)
+
+
 Bietet macOS-Apps in **Go** an, sich beim Start in den Programme-Ordner zu verschieben –
 das Gegenstück zum Swift-Paket [MoveToApplications](https://github.com/bastel-code-org/MoveToApplications).
 
