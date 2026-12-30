@@ -1,0 +1,65 @@
+name: Fehlermeldung / Bug report
+description: Ein reproduzierbares Problem mit go-movetoapplications melden. / Report a reproducible problem.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Deutsch oder Englisch, beides ist willkommen. / German or English, both are welcome.
+  - type: textarea
+    id: description
+    attributes:
+      label: Was passiert? / What happens?
+      description: Was hast du erwartet, was ist stattdessen passiert? / What did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachstellen / Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Codebeispiel / Code sample
+      render: go
+  - type: textarea
+    id: logs
+    attributes:
+      label: Ausgaben und Absturzberichte / Logs and crash reports
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version von / Version of go-movetoapplications
+      placeholder: v1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Betriebssystem / Operating system
+      options:
+        - macOS
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: Systemversion und Prozessor / OS version and CPU
+      placeholder: macOS 15.8.1, Intel
+    validations:
+      required: true
+  - type: input
+    id: toolchain
+    attributes:
+      label: Go-Version / Go version
+      placeholder: go1.27.5
+    validations:
+      required: true

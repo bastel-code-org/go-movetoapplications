@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Anleitung / Documentation
+    url: https://github.com/bastel-code-org/go-movetoapplications#readme
+    about: Einbinden, Beispiele und API. / Installation, examples and API.
+  - name: Bastel & Code
+    url: https://bastel-code.de
+    about: Website des Entwicklers. / The developer's website.

@@ -1,0 +1,24 @@
+name: Funktionswunsch / Feature request
+description: Eine Idee oder Verbesserung für go-movetoapplications vorschlagen. / Suggest an idea or improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Deutsch oder Englisch, beides ist willkommen. / German or English, both are welcome.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Wofür brauchst du das? / What do you need it for?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Wie könnte es aussehen? / What could it look like?
+      description: Gern mit Codebeispiel. / A code sample is welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen / Alternatives

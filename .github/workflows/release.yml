@@ -1,0 +1,93 @@
+name: Release
+
+# Neue Version veröffentlichen, eine von zwei Möglichkeiten:
+#   1. GitHub: Actions → Release → „Run workflow“ → Versionsnummer eingeben
+#   2. Tag hochladen, z. B. v1.0.0
+# Der Text kommt aus dem Abschnitt „## <Version>“ in CHANGELOG.md. Fehlt er,
+# erzeugt GitHub die Liste der Änderungen.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versionsnummer, z. B. 1.0.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version prüfen
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        env:
+          INPUT: ${{ inputs.version }}
+          TAG_PREFIX: "v"
+        run: |
+          raw="${INPUT:-$GITHUB_REF_NAME}"
+          version="${raw#v}"
+          tag="$TAG_PREFIX$version"
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::„${raw}“ ist keine gültige Version (erwartet z. B. 1.0.0 oder 1.0.0-beta.1)"
+            exit 1
+          fi
+          if [ -n "$INPUT" ] && git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "::error::Version $tag gibt es schon"
+            exit 1
+          fi
+          # Go verlangt ab Version 2 den Zusatz /v2 usw. im Modulpfad
+          major="${version%%.*}"
+          if [ "$major" -ge 2 ] && ! grep -Eq "^module .*/v$major\$" go.mod; then
+            echo "::error::Ab Version $major muss der Modulpfad in go.mod auf /v$major enden"
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Veröffentlichen
+    needs: [version, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: GitHub-Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="$VERSION" '
+            /^## / { h = $2; sub(/^\[?v?/, "", h); sub(/\].*$/, "", h); on = (h == v); next }
+            on
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          args=(--title "$TAG" --target "$GITHUB_SHA")
+          if grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            args+=(--notes-file "$RUNNER_TEMP/notes.md")
+          else
+            echo "::warning::Kein Abschnitt „## ${VERSION}“ in CHANGELOG.md, GitHub erzeugt den Text"
+            args+=(--generate-notes)
+          fi
+          if [[ "$VERSION" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$TAG" "${args[@]}"
+      - name: Beim Go-Proxy anmelden
+        continue-on-error: true
+        run: curl -fsS --retry 3 --retry-all-errors "https://proxy.golang.org/github.com/bastel-code-org/go-movetoapplications/@v/$TAG.info"

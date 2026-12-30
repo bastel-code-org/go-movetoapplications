@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call: # wird von release.yml vor jeder Veröffentlichung aufgerufen
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Go ${{ matrix.go }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, go: "1.21.x" } # Mindestversion aus go.mod
+          - { os: ubuntu-latest, go: stable }
+          - { os: macos-latest, go: stable }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false # keine Abhängigkeiten
+      - name: Testen
+        run: go test -race ./...
+
+  check:
+    name: Format und alle Systeme
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - name: Formatierung (gofmt)
+        run: |
+          files=$(gofmt -l .)
+          if [ -n "$files" ]; then
+            echo "::error::Bitte mit gofmt -w formatieren: $files"
+            exit 1
+          fi
+      - name: Für macOS, Windows und Linux prüfen
+        run: |
+          for os in darwin windows linux; do
+            echo "== $os"
+            GOOS=$os go vet ./...
+          done
